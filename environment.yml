@@ -1,0 +1,22 @@
+# Ambiente conda do projeto final de Sistemas Inteligentes (VictimSim3)
+# Criar:     conda env create -f environment.yml
+# Ativar:    conda activate si-final
+# Atualizar: conda env update -f environment.yml --prune
+name: si-final
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11
+  - numpy
+  - pandas
+  # TODO: fixar a mesma versão usada para salvar os .joblib das tarefas 1 e 2
+  #       (ex.: scikit-learn=1.5.2). Ver com: python -c "import sklearn; print(sklearn.__version__)"
+  - scikit-learn
+  - joblib
+  - matplotlib
+  - jupyterlab
+  - ipykernel
+  - pip
+  - pip:
+      - pygame   # janela gráfica do simulador

@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+
+# Ambientes locais (cada um cria o seu com o environment.yml)
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Logs das execuções (cada um gera os seus)
+saida/logs/
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
