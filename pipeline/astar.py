@@ -29,28 +29,34 @@ def celula_livre(mapa, coord):
 
 
 def _difs_livres(mapa):
+    """Dificuldades de todas as células conhecidas que não são parede."""
     return [item[0] for item in mapa.map_data.values() if item[0] < VS.OBST_WALL]
 
 
 def dificuldade_minima(mapa):
-    """Menor dificuldade conhecida (passar como dif_min). Mapa vazio -> 0 (h = 0, Dijkstra)."""
+    """Menor dificuldade conhecida: é o dif_min da heurística. Não pode ser fixo (0,5 no
+    75x75) porque o ambiente do teste cego pode ter descidas mais fortes.
+    Mapa vazio -> 0 (h = 0, o A* vira Dijkstra)."""
     difs = _difs_livres(mapa)
     return max(0.0, min(difs)) if difs else 0.0
 
 
 def dificuldade_maxima(mapa):
-    """Maior dificuldade conhecida entre as células livres."""
+    """Maior dificuldade conhecida entre as células livres (o socorrista usa para a base,
+    como estimativa pessimista)."""
     difs = _difs_livres(mapa)
     return max(difs) if difs else 1.0
 
 
 def _custo_base(dx, dy, custo_linha, custo_diag):
+    """Custo-base do passo: diagonal se mexe em x e y ao mesmo tempo, senão reto."""
     return custo_diag if (dx != 0 and dy != 0) else custo_linha
 
 
 def _passo_permitido(mapa, origem, d):
-    """Pode ir de `origem` na direção d? O destino tem de ser conhecido e livre, e o
-    actions_res da origem não pode dizer WALL/END nessa direção."""
+    """Regra de movimento: devolve a célula de destino se dá para ir de `origem` na
+    direção d, senão None. O destino tem de ser conhecido e livre, e o actions_res da
+    origem não pode dizer WALL/END nessa direção. A* e Dijkstra usam a mesma regra."""
     dx, dy = DIRECOES[d]
     destino = (origem[0] + dx, origem[1] + dy)
     if not celula_livre(mapa, destino):
@@ -73,9 +79,13 @@ def vizinhos(mapa, coord, custo_linha=1.0, custo_diag=1.5):
 
 def heuristica(a, b, custo_linha=1.0, custo_diag=1.5, dif_min=0.5):
     """Distância octile x dif_min: custo do melhor caminho possível SEM paredes e com
-    TODAS as células na dificuldade mínima. Nunca superestima -> admissível; e é
-    consistente (ver relatório). min(custo_diag, 2*custo_linha): se a diagonal fosse
-    mais cara que dois passos retos, o melhor seria nunca usar diagonal."""
+    TODAS as células na dificuldade mínima (diagonais primeiro, o resto em linha reta).
+    Admissível: nenhum caminho real tem menos passos que a octile, e nenhum passo custa
+    menos que custo-base x dif_min.
+    Consistente: um passo de custo-base b muda a octile em no máximo b, então
+    h(n) <= b*dif_min + h(n') <= c(n, n') + h(n').
+    min(custo_diag, 2*custo_linha): se a diagonal fosse mais cara que dois passos retos,
+    o melhor caminho nunca usaria diagonal."""
     dx, dy = abs(a[0] - b[0]), abs(a[1] - b[1])
     menor, maior = min(dx, dy), max(dx, dy)
     diag = min(custo_diag, 2 * custo_linha)
@@ -98,14 +108,15 @@ def astar(mapa, inicio, fim, custo_linha=1.0, custo_diag=1.5, dif_min=0.5):
     pai = {inicio: None}           # pai[n] = (célula anterior, passo (dx, dy))
     fechados = set()
     desempate = itertools.count()  # evita comparar tuplas de células no heap
-    # fila de prioridade por f = g + h; empate -> maior g primeiro (mais perto do fim)
+    # fila de prioridade: (f = g + h, -g, desempate, célula). Em empate de f, sai primeiro
+    # o de maior g, que tende a estar mais perto do fim (expande menos nós)
     aberta = [(heuristica(inicio, fim, custo_linha, custo_diag, dif_min), 0.0, next(desempate), inicio)]
 
     while aberta:
         _, _, _, atual = heapq.heappop(aberta)
         if atual in fechados:      # entrada antiga (já achamos caminho melhor antes)
             continue
-        if atual == fim:
+        if atual == fim:           # teste na SAÍDA da fila (não ao inserir): só aqui g é ótimo
             return _reconstroi(pai, fim), g[fim]
         fechados.add(atual)        # h consistente -> g[atual] já é ótimo
 
@@ -113,7 +124,7 @@ def astar(mapa, inicio, fim, custo_linha=1.0, custo_diag=1.5, dif_min=0.5):
             if viz in fechados:
                 continue
             novo_g = g[atual] + custo
-            if novo_g < g.get(viz, math.inf):
+            if novo_g < g.get(viz, math.inf):   # achou caminho melhor até viz
                 g[viz] = novo_g
                 pai[viz] = (atual, passo)
                 f = novo_g + heuristica(viz, fim, custo_linha, custo_diag, dif_min)
@@ -123,6 +134,7 @@ def astar(mapa, inicio, fim, custo_linha=1.0, custo_diag=1.5, dif_min=0.5):
 
 
 def _reconstroi(pai, fim):
+    """Segue os pais do fim até o início e devolve os passos (dx, dy) na ordem de ida."""
     passos = []
     no = fim
     while pai[no] is not None:
@@ -152,12 +164,12 @@ def custos_para(mapa, destino, custo_linha=1.0, custo_diag=1.5):
         if w in fechados:
             continue
         fechados.add(w)
-        dif_w = mapa.get(w)[0]
+        dif_w = mapa.get(w)[0]                  # o passo u -> w paga a dificuldade de w
         for k, (dx, dy) in enumerate(DIRECOES):
             u = (w[0] - dx, w[1] - dy)          # u --(dx, dy)--> w
             if u in fechados or not celula_livre(mapa, u):
                 continue
-            if _passo_permitido(mapa, u, k) != w:
+            if _passo_permitido(mapa, u, k) != w:   # mesma regra de movimento do A*
                 continue
             nd = d + _custo_base(dx, dy, custo_linha, custo_diag) * dif_w
             if nd < dist.get(u, math.inf):
@@ -167,7 +179,8 @@ def custos_para(mapa, destino, custo_linha=1.0, custo_diag=1.5):
 
 
 def custo_caminho(mapa, inicio, passos, custo_linha=1.0, custo_diag=1.5):
-    """Recalcula o custo de uma lista de passos (inf se algum passo for inválido)."""
+    """Recalcula o custo de uma lista de passos (inf se algum passo for inválido).
+    Usado no autoteste para conferir o custo devolvido pelo A*."""
     x, y = inicio
     total = 0.0
     for dx, dy in passos:
@@ -188,7 +201,7 @@ def _autoteste(n_mapas=20, pares_por_mapa=20, lado=30, semente=0):
     import random
     import time
 
-    class _Mapa:  # mesma interface usada aqui do map.Map
+    class _Mapa:  # imita só o que este módulo usa do map.Map: map_data e get()
         def __init__(self):
             self.map_data = {}
 
