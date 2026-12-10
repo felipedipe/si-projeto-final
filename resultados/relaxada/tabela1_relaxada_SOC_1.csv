@@ -1,0 +1,2 @@
+config,seq,agente,VD,AM,VM,PR,total,planejadas,custo_astar,tempo_gasto,sobr_media,sobr_desvio
+relaxada,1,SOC_1,15,15,30,24,84,84,669.45,752.48,0.59,0.2763
