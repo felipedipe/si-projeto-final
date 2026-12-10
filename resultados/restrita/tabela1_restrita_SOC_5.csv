@@ -1,2 +1,2 @@
 config,seq,agente,VD,AM,VM,PR,total,planejadas,custo_astar,tempo_gasto,sobr_media,sobr_desvio
-restrita,5,SOC_5,0,0,3,0,3,3,151.21,152.8,0.6188,0.0307
+restrita,5,SOC_5,1,0,3,3,7,7,116.97,123.08,0.4522,0.2505
