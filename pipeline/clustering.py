@@ -1,21 +1,3 @@
-"""
-B3 — Clustering das vítimas (T3 do Murilo), em forma de função.
-
-Estratégia (a mesma da T3):
-  * Vítimas com idade <= 12 só podem ser socorridas pelos SOC 1 e 2. Por isso crianças e adultos
-    são agrupados SEPARADAMENTE: nenhum cluster mistura os dois, e a regra fica garantida já aqui.
-  * Em cada grupo, K-Means sobre (x, y, sobr) padronizados: junta vítimas próximas no mapa e com
-    gravidade parecida.
-  * Nada fixo do 75x75: o número de clusters sai do número de socorristas. Testamos m = 1, 2 e 3
-    clusters por socorrista (K = m * n_soc) e ficamos com o m de maior silhueta global.
-    No 75x75 isso dá as mesmas parametrizações da T3: (2,3), (4,6), (6,9).
-
-    agrupar(df, n_soc=5, soc_criancas=(1, 2)) -> (df com colunas "cluster" e "crianca", tabela)
-
-Teste sozinho (na raiz do repositório):
-    python -m pipeline.clustering
-    python -m pipeline.clustering --env 94x94_408v --vict 408v
-"""
 import numpy as np
 import pandas as pd
 from sklearn.cluster import KMeans
@@ -24,7 +6,7 @@ from sklearn.preprocessing import StandardScaler
 
 IDADE_CRIANCA = 12
 CRITERIO = ["x", "y", "sobr"]
-CLUSTERS_POR_SOCORRISTA = (1, 2, 3)   # parametrizações comparadas (como na T3)
+CLUSTERS_POR_SOCORRISTA = (1, 2, 3)   # parametrizações comparadas
 SEED = 42
 
 

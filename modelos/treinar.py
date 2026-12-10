@@ -1,17 +1,3 @@
-"""
-B1 — Retreino dos modelos da T1 (classificador de tri) e da T2 (regressor de sobr)
-dentro do ambiente si-final (scikit-learn 1.7.2).
-
-Uso (na raiz do repositório):
-    python modelos/treinar.py
-
-Lê:   datasets/treino/10000v/data.csv   (treino, versão oficial atual do professor)
-      datasets/treino/1300v/data.csv    (só para conferir que o retreino deu certo)
-Grava: modelos/classificador.joblib, modelos/regressor.joblib, modelos/info.json
-
-Cada .joblib é um Pipeline completo (normalizador + rede). Quem usa o modelo só chama
-modelo.predict(X) com as 10 features cruas; não existe mais scaler.joblib separado.
-"""
 import json
 import os
 import time
@@ -29,8 +15,7 @@ from sklearn.preprocessing import MinMaxScaler, StandardScaler
 
 warnings.filterwarnings("ignore", category=ConvergenceWarning)
 
-# ---------------------------------------------------------------- escolha do trio
-# Trocar aqui (e só aqui) se a decisão mudar: "murilo", "nemetz" ou "felipe".
+# Modelo escolhido para cada tarefa: "murilo", "nemetz" ou "felipe".
 ESCOLHA = {"t1": "nemetz", "t2": "felipe"}
 
 SEED = 42
@@ -42,10 +27,7 @@ TREINO = os.path.join(RAIZ, "datasets", "treino", "10000v", "data.csv")
 CEGO = os.path.join(RAIZ, "datasets", "treino", "1300v", "data.csv")
 
 
-# ---------------------------------------------------------------- melhores RNs de cada um
-# Hiperparâmetros copiados das tarefas 1 e 2 (a configuração "E" de cada um).
-# Quem salvava o scaler separado (T2 do Felipe e do Nemetz) agora tem o scaler dentro do
-# Pipeline: o resultado é idêntico (o scaler é ajustado em todo X e a rede no X transformado).
+# Melhor rede de cada integrante nas tarefas 1 e 2.
 
 def t1_murilo():
     return Pipeline([("scaler", StandardScaler()),

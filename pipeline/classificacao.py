@@ -1,18 +1,3 @@
-"""
-B2 — Classificação (T1) e regressão (T2) das vítimas encontradas pelos exploradores.
-
-    prever(vitimas) -> DataFrame com colunas seq, vid, x, y, idade, tri, sobr (uma linha por vítima)
-
-`vitimas` é o dict do Contrato 1:
-    {seq: ((x, y), [vid, idade, fc, fr, pas, spo2, temp, pr, sg, fx, queim, gcs, avpu])}
-As entradas dos modelos são vs[1:11] = idade ... queim. gcs e avpu NÃO entram (proibidas na T1/T2).
-
-Teste sozinho (na raiz do repositório):
-    python -m pipeline.classificacao                       # 75x75_410v
-    python -m pipeline.classificacao --env 94x94_408v --vict 408v
-Monta o dict direto dos arquivos do ambiente (sem depender do mapa-oráculo) e compara com o
-tri/sobr verdadeiros do data.csv.
-"""
 import os
 import runpy
 
@@ -63,10 +48,10 @@ def prever(vitimas):
     return df[colunas].reset_index(drop=True)
 
 
-# ------------------------------------------------------------------ teste sozinho
+# Teste isolado
 
 def vitimas_do_ambiente(env, vict):
-    """Monta o dict do Contrato 1 a partir dos arquivos do simulador.
+    """Monta o dict de vítimas a partir dos arquivos do simulador.
     seq = linha de env_victims.txt (começa em 0); vid = linha do data.csv (começa em 1);
     (x, y) relativos à base. Devolve também o data.csv com o tri/sobr verdadeiros."""
     pasta_env = os.path.join(RAIZ, "datasets", "env", env)

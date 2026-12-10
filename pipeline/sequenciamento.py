@@ -1,25 +1,3 @@
-"""
-B5 — Sequenciamento do socorro (T4 do Murilo), em forma de função.
-
-    sequenciar(pts, pesos, inicio=(0, 0), fim=(0, 0), semente=42) -> ordem (índices de pts)
-
-Algoritmo Genético sobre permutações:
-  * indivíduo  = ordem de visita das vítimas;
-  * custo      = distância total (inicio -> vítimas -> fim)
-                 + BETA * chegada média ponderada pela triagem
-    "chegada" de uma vítima = distância percorrida até ela. Peso: vermelho 3, amarelo 2, verde 1,
-    preto 0. Assim o AG encurta o trajeto E puxa os mais graves para o começo da rota — importante
-    porque o socorrista corta a rota quando o tempo acaba (config restrita);
-  * seleção por torneio (3), crossover OX (order crossover), mutação por inversão de trecho
-    (= movimento 2-opt) ou troca de duas posições, elitismo (2);
-  * população inicial semeada com duas heurísticas: vizinho mais próximo e vizinho mais próximo
-    por classe de prioridade;
-  * no fim, busca local 2-opt no melhor indivíduo (ótimo local).
-Distância euclidiana (sem paredes): o custo real quem calcula é o A* da Frente C.
-
-Parâmetros reduzidos em relação à T4 (lá eram 150 indivíduos, 1500 gerações, 5 execuções) para o
-planejamento rodar em poucos segundos dentro do simulador; o 2-opt final compensa.
-"""
 import numpy as np
 
 PESO_PRIORIDADE = {2: 3, 1: 2, 0: 1, 3: 0}   # vermelho > amarelo > verde > preto
@@ -37,7 +15,7 @@ AG = dict(
 )
 
 
-# ------------------------------------------------------------------ custo
+# Custo
 
 def custo(perms, pts, pesos, inicio, fim, beta=BETA):
     """perms: (P, n). Trajeto: inicio -> pts[perm] -> fim.
@@ -55,7 +33,7 @@ def custo(perms, pts, pesos, inicio, fim, beta=BETA):
     return dist + beta * cheg_pond, dist, cheg_pond
 
 
-# ------------------------------------------------------------------ heurísticas (sementes)
+# Heurísticas (sementes da população inicial)
 
 def vizinho_mais_proximo(pts, inicio):
     livre = np.ones(len(pts), bool)
@@ -81,7 +59,7 @@ def vizinho_por_prioridade(pts, pesos, inicio):
     return np.array(rota, dtype=int)
 
 
-# ------------------------------------------------------------------ operadores do AG
+# Operadores do AG
 
 def ox(p1, p2, rng):
     """Order crossover: copia p1[a:b] e completa com os genes de p2 na ordem em que aparecem."""
@@ -153,7 +131,7 @@ def busca_local_2opt(rota, pts, pesos, inicio, fim):
         rota, atual = cand[k], float(c[k])
 
 
-# ------------------------------------------------------------------ função principal
+# Função principal
 
 def sequenciar(pts, pesos, inicio=(0.0, 0.0), fim=(0.0, 0.0), semente=42):
     """pts: (n, 2) posições; pesos: (n,) peso de prioridade de cada vítima.

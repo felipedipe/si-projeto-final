@@ -1,24 +1,3 @@
-"""
-B6 — Planejamento do SOC_1 (Contrato 2 do ROADMAP): junta B2 a B5.
-
-    planejar(mapa, vitimas, n_soc=5, pasta_saida="saida") -> (rotas, info)
-      rotas = {1: [seq, ...], ..., n_soc: [...]}   ordem de socorro; chave i = SOC_i
-      info  = {seq: {"tri": int, "sobr": float, "idade": int}}   previstos pela T1/T2
-
-Etapas:
-  1) classificacao.prever   -> tri (T1, Nemetz) e sobr (T2, Felipe) de cada vítima
-  2) clustering.agrupar     -> clusters (T3, Murilo): crianças e adultos separados, K-Means (x, y, sobr)
-  3) atribuicao.atribuir    -> clusters -> socorristas (Murilo); idade <= 12 só nos SOC 1 e 2
-  4) sequenciamento         -> ordem dentro da rota (T4, Murilo): AG + 2-opt
-  5) grava pasta_saida/cluster_i.txt (um seq por linha, na ordem de socorro; formato da T4)
-     e pasta_saida/planejamento.csv (uma linha por vítima, útil para a Tabela 1 e o relatório)
-
-`mapa` não é usado aqui (a T4 usa distância euclidiana); fica no contrato para uso futuro.
-
-Teste sozinho (na raiz do repositório):
-    python -m pipeline.planejador
-    python -m pipeline.planejador --env 94x94_408v --vict 408v
-"""
 import os
 import time
 
@@ -51,7 +30,7 @@ def planejar(mapa, vitimas, n_soc=5, pasta_saida="saida"):
         info = {int(r.seq): {"tri": int(r.tri), "sobr": float(r.sobr), "idade": int(r.idade)}
                 for r in df.itertuples()}
 
-        # ---- verificações do contrato
+        # verificações
         todas = [q for rota in rotas.values() for q in rota]
         assert sorted(todas) == sorted(info), "vítima fora das rotas ou em duas rotas"
         for s, rota in rotas.items():
@@ -59,7 +38,7 @@ def planejar(mapa, vitimas, n_soc=5, pasta_saida="saida"):
                 assert all(info[q]["idade"] > IDADE_CRIANCA for q in rota), \
                     f"SOC_{s} recebeu vítima com idade <= {IDADE_CRIANCA}"
 
-        # ---- planejamento.csv: uma linha por vítima
+        # planejamento.csv: uma linha por vítima
         dono = {q: (s, k) for s, rota in rotas.items() for k, q in enumerate(rota, 1)}
         df["soc"] = df["seq"].map(lambda q: dono[q][0])
         df["ordem"] = df["seq"].map(lambda q: dono[q][1])
@@ -68,7 +47,7 @@ def planejar(mapa, vitimas, n_soc=5, pasta_saida="saida"):
         print(f"PIPELINE: K escolhido = {int(tabela_k.loc[tabela_k['escolhido'], 'K'].iloc[0])} "
               f"clusters ({len(df)} vítimas)")
 
-    for s, rota in rotas.items():                            # formato da T4: um seq por linha
+    for s, rota in rotas.items():                            # um seq por linha
         with open(os.path.join(pasta_saida, f"cluster_{s}.txt"), "w") as f:
             f.writelines(f"{q}\n" for q in rota)
 
@@ -77,12 +56,12 @@ def planejar(mapa, vitimas, n_soc=5, pasta_saida="saida"):
     return rotas, info
 
 
-# ------------------------------------------------------------------ teste sozinho
+# Teste isolado
 
 def _carregar_teste(env, vict):
-    """Usa o mapa-oráculo se ele já existir na main; senão monta só as vítimas (mapa = None)."""
+    """Usa o mapa-oráculo se existir; senão monta só as vítimas (mapa = None)."""
     try:
-        from ferramentas.mapa_oraculo import mapa_oraculo   # Etapa 0 (Felipe)
+        from ferramentas.mapa_oraculo import mapa_oraculo
         return mapa_oraculo(env, vict)
     except ImportError:
         from pipeline.classificacao import vitimas_do_ambiente

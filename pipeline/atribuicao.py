@@ -1,20 +1,3 @@
-"""
-B4 — Atribuição dos clusters aos socorristas (estratégia da T3 do Murilo), em forma de função.
-
-    atribuir(df, n_soc=5, soc_criancas=(1, 2)) -> ({soc: [clusters na ordem de atendimento]}, info)
-
-Regras:
-  * Prioridade de um cluster = média do peso de triagem das suas vítimas
-    (vermelho 3, amarelo 2, verde 1, preto 0). Empate: centróide mais perto da base.
-  * Distribuição gulosa equilibrando a carga (nº de vítimas): cada cluster vai para o socorrista
-    elegível que tem menos vítimas até o momento.
-      1º) clusters de crianças -> só SOC 1 e 2 (regra do enunciado);
-      2º) clusters de adultos  -> qualquer socorrista (o enunciado permite que SOC 1 e 2 salvem
-          adultos). Adaptação em relação à T3, onde adultos iam só para 3, 4 e 5: num mapa com
-          poucas ou nenhuma criança (ex.: 94x94_408v tem zero), SOC 1 e 2 ficariam parados.
-  * Cada socorrista atende os seus clusters do mais prioritário para o menos prioritário.
-  * assert final: nenhuma vítima com idade <= 12 nos socorristas fora de soc_criancas.
-"""
 import numpy as np
 import pandas as pd
 

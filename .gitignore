@@ -10,11 +10,9 @@ venv/
 # Jupyter
 .ipynb_checkpoints/
 
-# Logs das execuções (cada um gera os seus)
-saida/logs/
-
 # Sistema / editores
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+saida/
