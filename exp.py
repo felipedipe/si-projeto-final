@@ -15,9 +15,14 @@
 #
 # Coordenação (A2):
 #   - Os exploradores não se comunicam durante a exploração (só entregam o
-#     mapa ao SOC_1 no fim). Como o DFS é determinístico, ordens iguais dariam
-#     caminhos iguais. Por isso cada EXP_i começa por uma direção diferente
-#     (espaçadas em ~360°/5) e cada um "puxa" para um lado do mapa.
+#     mapa ao SOC_1 no fim). Com a mesma ordem de direções, fariam o mesmo
+#     caminho. Por isso, em cada célula nova, as direções livres são
+#     EMBARALHADAS com um gerador aleatório próprio de cada explorador
+#     (semente = número do explorador -> resultado reproduzível).
+#   - Efeito: o caminho deixa de ser em "corredores" retos e cobre melhor o
+#     entorno de onde o explorador está; os 5 seguem caminhos diferentes.
+
+import random
 
 from vs.abstract_agent import AbstAgent
 from vs.constants import VS
@@ -55,6 +60,13 @@ class Explorer(AbstAgent):
         else:
             self.ordem = self._ordem_coordenada(n_exp)
 
+        # Gerador aleatório próprio (semente = número do explorador): reproduzível
+        try:
+            semente = int(self.NAME.split("_")[-1])
+        except ValueError:
+            semente = 0
+        self.rng = random.Random(semente)
+
         # Estruturas do online DFS
         self.nao_tentadas = {}      # (x,y) -> lista de direções CLEAR ainda não tentadas
         self.pilha = []             # [(dx, dy, custo_do_passo_de_volta), ...]
@@ -73,7 +85,7 @@ class Explorer(AbstAgent):
                 self.victims[seq_base] = ((0, 0), vs)
         obst = self.check_walls_and_lim()
         self.map.add((0, 0), 1.0, seq_base, obst)
-        self.nao_tentadas[(0, 0)] = [d for d in self.ordem if obst[d] == VS.CLEAR]
+        self.nao_tentadas[(0, 0)] = self._direcoes_livres(obst)
 
     # ------------------------------------------------------------------ #
     # Coordenação (A2)
@@ -90,6 +102,12 @@ class Explorer(AbstAgent):
             i = 0
         inicio = round(i * 8 / n_exp) % 8
         return [(inicio + j) % 8 for j in range(8)]
+
+    def _direcoes_livres(self, obst):
+        """Direções CLEAR da célula atual, em ordem embaralhada (gerador próprio)."""
+        livres = [d for d in self.ordem if obst[d] == VS.CLEAR]
+        self.rng.shuffle(livres)
+        return livres
 
     # ------------------------------------------------------------------ #
     # Auxiliares
@@ -177,8 +195,7 @@ class Explorer(AbstAgent):
 
         obst = self.check_walls_and_lim()
         self.map.add((self.x, self.y), dificuldade, seq, obst)
-        self.nao_tentadas[(self.x, self.y)] = [d2 for d2 in self.ordem
-                                               if obst[d2] == VS.CLEAR]
+        self.nao_tentadas[(self.x, self.y)] = self._direcoes_livres(obst)
 
     def _recuar(self):
         """Backtrack: desfaz o último passo da pilha (anda em direção à base)."""
