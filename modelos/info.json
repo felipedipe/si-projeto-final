@@ -1,0 +1,34 @@
+{
+  "sklearn": "1.7.2",
+  "seed": 42,
+  "features": [
+    "idade",
+    "fc",
+    "fr",
+    "pas",
+    "spo2",
+    "temp",
+    "pr",
+    "sg",
+    "fx",
+    "queim"
+  ],
+  "treino": "datasets/treino/10000v/data.csv",
+  "n_treino": 10000,
+  "t1": {
+    "autor": "nemetz",
+    "modelo": "MLPClassifier(hidden_layer_sizes=(16, 16), max_iter=500, random_state=42)",
+    "scaler": "StandardScaler",
+    "f1_macro_1300v": 0.8258842893261504,
+    "acuracia_1300v": 0.8423076923076923,
+    "segundos": 2.6
+  },
+  "t2": {
+    "autor": "felipe",
+    "modelo": "MLPRegressor(activation='tanh', hidden_layer_sizes=(32, 32),\n             learning_rate_init=0.03, max_iter=500, n_iter_no_change=50,\n             random_state=42, solver='sgd', tol=1e-07)",
+    "scaler": "MinMaxScaler",
+    "mse_1300v": 0.003961468580528617,
+    "rmse_1300v": 0.06294019844684808,
+    "segundos": 7.1
+  }
+}
