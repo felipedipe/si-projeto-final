@@ -12,7 +12,7 @@ dependencies:
   - pandas
   # TODO: fixar a mesma versão usada para salvar os .joblib das tarefas 1 e 2
   #       (ex.: scikit-learn=1.5.2). Ver com: python -c "import sklearn; print(sklearn.__version__)"
-  - scikit-learn
+  - scikit-learn=1.7.2
   - joblib
   - matplotlib
   - jupyterlab
